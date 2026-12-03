@@ -5,6 +5,8 @@ import 'package:southsea_cinema/repositories/cart_repository.dart';
 import 'package:southsea_cinema/widgets/settings_button.dart';
 import 'package:southsea_cinema/widgets/primary_button.dart';
 import 'package:southsea_cinema/widgets/orders_button.dart';
+import 'package:southsea_cinema/database/movie_db.dart';
+import 'package:southsea_cinema/models/order_record.dart';
 
 class BasketScreen extends StatefulWidget {
   const BasketScreen({super.key});
@@ -17,6 +19,55 @@ class BasketScreen extends StatefulWidget {
 
 class _BasketScreenState extends State<BasketScreen> {
   String _confirmationMessage = '';
+  String _buildSummary(List<CartItem> items) {
+    final List<String> parts = [];
+    for (final CartItem item in items) {
+      parts.add('${item.quantity} x ${item.movie.name}');
+    }
+    return parts.join(', ');
+  }
+
+  String _formatDate(DateTime now) {
+    final String day = now.day.toString().padLeft(2, '0');
+    final String month = now.month.toString().padLeft(2, '0');
+    final String hour = now.hour.toString().padLeft(2, '0');
+    final String minute = now.minute.toString().padLeft(2, '0');
+    return '$day/$month/${now.year} $hour:$minute';
+  }
+
+  Future<void> _checkout(CartRepository cart, List<CartItem> items) async {
+    final String summary = _buildSummary(items);
+    final double total = cart.getTotal();
+    final String date = _formatDate(DateTime.now());
+
+    try {
+      final SandwichDatabase database = SandwichDatabase.instance;
+      final int orderNumber = await database.getNextOrderNumber();
+      final OrderRecord record = OrderRecord(
+        orderNumber: orderNumber,
+        summary: summary,
+        total: total,
+        date: date,
+      );
+
+      await database.insertOrder(record);
+      cart.clear();
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _confirmationMessage = 'Order $orderNumber saved';
+      });
+      Navigator.pushNamed(context, '/orders');
+    } catch (error) {
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _confirmationMessage = 'Could not save your order: $error';
+      });
+    }
+  }
 
   Widget _buildEmptyState() {
     return const Center(
@@ -95,9 +146,7 @@ class _BasketScreenState extends State<BasketScreen> {
       children.add(_buildLineItem(cart, item, index));
     }
     children.add(const SizedBox(height: 24));
-    children.add(_buildTotalRow(
-      'Service charge',
-       '£4.0'));
+    children.add(_buildTotalRow('Service charge', '£4.0'));
     children.add(const SizedBox(height: 24));
     children.add(
       _buildTotalRow(
@@ -114,10 +163,7 @@ class _BasketScreenState extends State<BasketScreen> {
         child: PrimaryButton(
           label: 'Checkout',
           onPressed: () {
-            setState(() {
-              cart.clear();
-              _confirmationMessage = 'Thanks, your order has been confirmed';
-            });
+              _checkout(cart, items);
           },
         ),
       ),
