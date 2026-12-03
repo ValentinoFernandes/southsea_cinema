@@ -46,7 +46,7 @@ void main() {
     final List<OrderRecord>? orders = await tester.runAsync(() async {
       return await MovieDatabase.instance.getAllOrders();
     });
-        expect(orders, isNotNull);
+    expect(orders, isNotNull);
     if (orders != null) {
       expect(orders.length, 1);
       expect(orders[0].orderNumber, 1);
@@ -57,7 +57,28 @@ void main() {
     expect(find.byType(OrdersScreen), findsOneWidget);
     expect(find.text('Order #1'), findsOneWidget);
   });
-  testWidgets('BasketScreen displays empty message when basket has no items', (
+
+  testWidgets('Checkout keeps the basket when saving fails', (
+    WidgetTester tester,
+  ) async {
+    CartRepository.instance.addItem(
+      const CartItem(movie: testMovie, quantity: 2),
+    );
+    await tester.runAsync(() async {
+      final Database database = await MovieDatabase.instance.database;
+      await database.execute('DROP TABLE orders');
+    });
+    await tester.pumpWidget(const MaterialApp(home: BasketScreen()));
+    await tester.runAsync(() async {
+      await tester.tap(find.text('Checkout'));
+      await tester.pumpAndSettle();
+    });
+    await tester.pumpAndSettle();
+        expect(CartRepository.instance.getItems().length, 1);
+    expect(find.text('2 x Jurassic World'), findsOneWidget);
+    expect(find.textContaining('Could not save your order'), findsOneWidget);
+  });
+  testWidgets('BasketView displays empty message when basket has no items', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(const MaterialApp(home: BasketScreen()));
