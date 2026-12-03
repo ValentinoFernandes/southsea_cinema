@@ -3,7 +3,7 @@ import 'package:southsea_cinema/constants.dart';
 import 'package:southsea_cinema/database/movie_db.dart';
 import 'package:southsea_cinema/models/order_record.dart';
 import 'package:southsea_cinema/widgets/basket_button.dart';
-
+import 'package:southsea_cinema/widgets/orders_button.dart';
 class OrdersScreen extends StatefulWidget {
   const OrdersScreen({super.key});
 
@@ -105,7 +105,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text(appTitle, style: cinemaHeaderStyle),
-        actions: const [BasketButton()],
+        actions: const [OrdersButton(), BasketButton()],
       ),
       body: body,
     );

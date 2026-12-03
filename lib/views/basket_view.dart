@@ -4,6 +4,7 @@ import 'package:southsea_cinema/models/cart_item.dart';
 import 'package:southsea_cinema/repositories/cart_repository.dart';
 import 'package:southsea_cinema/widgets/settings_button.dart';
 import 'package:southsea_cinema/widgets/primary_button.dart';
+import 'package:southsea_cinema/widgets/orders_button.dart';
 
 class BasketScreen extends StatefulWidget {
   const BasketScreen({super.key});
@@ -166,7 +167,7 @@ class _BasketScreenState extends State<BasketScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text(appTitle, style: cinemaHeaderStyle),
-        actions: const [SettingsButton()],
+        actions: const [SettingsButton(), OrdersButton()],
       ),
       body: SingleChildScrollView(
         padding: EdgeInsets.all(16.0),
