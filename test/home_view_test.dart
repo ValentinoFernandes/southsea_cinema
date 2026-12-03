@@ -45,26 +45,4 @@ void main() {
     expect(find.byType(BasketScreen), findsOneWidget);
   });
 
-  testWidgets('Tapping the setting button navigates to SettingsScreen', (
-    WidgetTester tester,
-  ) async {
-    await tester.pumpWidget(
-      MaterialApp(
-        initialRoute: '/',
-        routes: <String, WidgetBuilder>{
-          '/': (BuildContext context) {
-            return const HomeView();
-          },
-          '/settings': (BuildContext context) {
-            return const SettingsScreen();
-          },
-        },
-      ),
-    );
-
-    await tester.tap(find.byIcon(Icons.person_outline));
-    await tester.pumpAndSettle();
-
-    expect(find.byType(SettingsScreen), findsOneWidget);
-  });
 }

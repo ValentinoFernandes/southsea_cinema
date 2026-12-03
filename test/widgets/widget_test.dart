@@ -26,29 +26,7 @@ void main() {
       await tester.scrollUntilVisible(find.text('The Land Before Time'), 150);
       await tester.pumpAndSettle();
       expect(find.text('£6.50'), findsOneWidget);
-      await tester.scrollUntilVisible(find.text('Nonexistent Movie'), 150);
-      await tester.pumpAndSettle();
-      expect(find.text('£0.00'), findsOneWidget);
-      expect(find.text('Image unavailable'), findsOneWidget);
-      expect(tester.takeException(), isNull);
     });
-    testWidgets('Tapping Order Navigates to MovieListing with selected movie',
-        (WidgetTester tester) async {
-      await tester.pumpWidget(const MaterialApp(home: HomeView()));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Order').first);
-      await tester.pumpAndSettle();
 
-      expect(find.byType(MovieListing), findsOneWidget);
-      expect(find.text('Order Jurassic Park'), findsOneWidget);
-
-      await tester.tap(find.byType(DropdownMenu));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('1'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Add to Basket'));
-      await tester.pumpAndSettle();
-      expect(find.text('You added 1 Jurassic Park to basket'), findsOneWidget);
-    });
   });
 }

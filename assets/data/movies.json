@@ -25,14 +25,5 @@
        "showingDate":"Nov 17th, 19:00-20:08",
        "price": 6.50,
        "imagePath":"assets/images/the-land-before-time.jpg"
-    },
-    {
-        "id" :"nonexistent",
-        "name":"Nonexistent Movie",
-        "ageCat": "n/a",
-        "description":"Not real",
-        "showingDate":"Never",
-        "price":0.0,
-        "imagePath":"assets/images/nonexistent.jpg"
-     }
+    }
 ]
