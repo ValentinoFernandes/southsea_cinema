@@ -26,7 +26,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
   Future<void> _loadOrders() async {
     try {
       final List<OrderRecord> orders =
-          await SandwichDatabase.instance.getAllOrders();
+          await MovieDatabase.instance.getAllOrders();
       if (!mounted) {
         return;
       }

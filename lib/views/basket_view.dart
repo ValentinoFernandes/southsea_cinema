@@ -41,7 +41,7 @@ class _BasketScreenState extends State<BasketScreen> {
     final String date = _formatDate(DateTime.now());
 
     try {
-      final SandwichDatabase database = SandwichDatabase.instance;
+      final MovieDatabase database = MovieDatabase.instance;
       final int orderNumber = await database.getNextOrderNumber();
       final OrderRecord record = OrderRecord(
         orderNumber: orderNumber,

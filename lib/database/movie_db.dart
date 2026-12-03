@@ -2,10 +2,10 @@ import 'package:path/path.dart';
 import 'package:southsea_cinema/models/order_record.dart';
 import 'package:sqflite/sqflite.dart';
 
-class SandwichDatabase {
-  SandwichDatabase._internal();
+class MovieDatabase {
+  MovieDatabase._internal();
 
-  static final SandwichDatabase instance = SandwichDatabase._internal();
+  static final MovieDatabase instance = MovieDatabase._internal();
 
   static Database? _database;
 
@@ -18,7 +18,7 @@ class SandwichDatabase {
     if (cachedDatabase != null) {
       return cachedDatabase;
     }
-    final Database db = await _initDB('sandwich_data.db');
+    final Database db = await _initDB('Movie_data.db');
     _database = db;
     return db;
   }
