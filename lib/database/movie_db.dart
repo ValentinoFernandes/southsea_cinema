@@ -58,7 +58,7 @@ class MovieDatabase {
       'date': '14/10/2026 14:00',
     });
     await db.insert('orders', <String, Object?>{
-      'order_number': 1001,
+      'order_number': 3,
       'summary': '3 x The land before time',
       'total': 23.50,
       'date': '12/11/2026 14:00',
