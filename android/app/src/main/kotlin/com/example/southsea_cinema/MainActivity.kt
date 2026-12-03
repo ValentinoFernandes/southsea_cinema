@@ -1,4 +1,4 @@
-package com.southseacinema.southsea_cinema
+package com.example.southsea_cinema
 
 import io.flutter.embedding.android.FlutterActivity
 

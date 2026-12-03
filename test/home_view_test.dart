@@ -15,6 +15,7 @@ void main() {
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(const MaterialApp(home: HomeView()));
+    await tester.pumpAndSettle();
 
     expect(find.byType(MovieCard), findsWidgets);
     expect(find.byIcon(Icons.person_outline), findsOneWidget);
@@ -43,7 +44,8 @@ void main() {
 
     expect(find.byType(BasketScreen), findsOneWidget);
   });
-  testWidgets('Tapping the settings button navigates to SettingsScreen', (
+
+  testWidgets('Tapping the setting button navigates to SettingsScreen', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(
