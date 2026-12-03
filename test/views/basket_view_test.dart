@@ -4,6 +4,10 @@ import 'package:southsea_cinema/models/cart_item.dart';
 import 'package:southsea_cinema/models/movie.dart';
 import 'package:southsea_cinema/repositories/cart_repository.dart';
 import 'package:southsea_cinema/views/basket_view.dart';
+import 'package:southsea_cinema/database/movie_db.dart';
+import 'package:southsea_cinema/models/order_record.dart';
+import 'package:southsea_cinema/views/orders_view.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 const Movie testMovie = Movie(
     ageCat: 'PG',
@@ -18,7 +22,41 @@ void main() {
   setUp(() {
     CartRepository.instance.clear();
   });
-
+  testWidgets('Checkout saves the order, clears the basket and opens orders', (
+    WidgetTester tester,
+  ) async {
+    CartRepository.instance.addItem(
+      const CartItem(movie: testMovie, quantity: 2),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: const BasketScreen(),
+        routes: {
+          '/orders': (BuildContext context) {
+            return const OrdersScreen();
+          },
+        },
+      ),
+    );
+    await tester.runAsync(() async {
+      await tester.tap(find.text('Checkout'));
+      await tester.pumpAndSettle();
+    });
+    await tester.pumpAndSettle();
+    final List<OrderRecord>? orders = await tester.runAsync(() async {
+      return await MovieDatabase.instance.getAllOrders();
+    });
+        expect(orders, isNotNull);
+    if (orders != null) {
+      expect(orders.length, 1);
+      expect(orders[0].orderNumber, 1);
+      expect(orders[0].summary, '2 x Jurassic Park');
+      expect(orders[0].total, 19.0);
+    }
+    expect(CartRepository.instance.getItems(), isEmpty);
+    expect(find.byType(OrdersScreen), findsOneWidget);
+    expect(find.text('Order #1'), findsOneWidget);
+  });
   testWidgets('BasketScreen displays empty message when basket has no items', (
     WidgetTester tester,
   ) async {
@@ -28,7 +66,7 @@ void main() {
     expect(find.text('Checkout'), findsNothing);
   });
 
-    testWidgets(
+  testWidgets(
     'BasketScreen renders items and removes item when delete pressed',
     (WidgetTester tester) async {
       const CartItem item = CartItem(
@@ -51,4 +89,3 @@ void main() {
     },
   );
 }
-
