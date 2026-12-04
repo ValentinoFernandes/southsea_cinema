@@ -5,12 +5,16 @@ import 'package:southsea_cinema/views/home_view.dart';
 import 'package:southsea_cinema/views/movie_listing.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 void main() {
   setUp(() {
     rootBundle.clear();
+    SharedPreferencesAsyncPlatform.instance =
+        InMemorySharedPreferencesAsync.empty();
   });
-    test('Android is supported', () {
+  test('Android is supported', () {
     debugDefaultTargetPlatformOverride = TargetPlatform.android;
     expect(isSupportedPlatform(), isTrue);
     debugDefaultTargetPlatformOverride = null;
@@ -52,4 +56,40 @@ void main() {
     });
   });
 
+  testWidgets('Theme selection changes the app and is restored on launch', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const SouthseaCinemaApp());
+    await tester.pumpAndSettle();
+
+    MaterialApp app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+    expect(app.themeMode, ThemeMode.dark);
+
+    await tester.tap(find.byIcon(Icons.person_outline));
+    await tester.pumpAndSettle();
+    final Finder darkModeSwitch =
+        find.byKey(const ValueKey<String>('darkModeSwitch'));
+    await tester.tap(darkModeSwitch);
+    await tester.pump();
+
+    app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+    expect(app.themeMode, ThemeMode.dark);
+
+    await tester.tap(find.text('Save Settings'));
+    await tester.pumpAndSettle();
+
+    app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+    expect(app.themeMode, ThemeMode.light);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpWidget(const SouthseaCinemaApp());
+    await tester.pumpAndSettle();
+
+    app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+    expect(app.themeMode, ThemeMode.light);
+    expect(
+      Theme.of(tester.element(find.byType(HomeView))).brightness,
+      Brightness.light,
+    );
+  });
 }

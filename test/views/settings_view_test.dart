@@ -14,16 +14,18 @@ void main() {
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(const MaterialApp(home: SettingsScreen()));
+    await tester.pumpAndSettle();
 
     expect(find.text('Customer Profile'), findsOneWidget);
     expect(find.byType(TextField), findsNWidgets(3));
-    expect(find.byType(Switch), findsOneWidget);
+    expect(find.byType(Switch), findsNWidgets(2));
     expect(find.text('Save Settings'), findsOneWidget);
   });
   testWidgets('Toggling switch and saving settings updates state', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(const MaterialApp(home: SettingsScreen()));
+    await tester.pumpAndSettle();
 
     final Finder patronNumberField =
         find.widgetWithText(TextField, 'Patron Number');
@@ -35,7 +37,8 @@ void main() {
     await tester.enterText(addressField, '10 southbound Ave, Portsmouth');
     await tester.enterText(emailField, 'drew@example.com');
 
-    final Finder switchFinder = find.byType(Switch);
+    final Finder switchFinder =
+        find.byKey(const ValueKey<String>('newsletterSwitch'));
     expect(tester.widget<Switch>(switchFinder).value, isFalse);
     await tester.tap(switchFinder);
     await tester.pump();
@@ -65,6 +68,7 @@ void main() {
       '2525@portsmouthcc.gov.uk',
     );
     expect(await prefs.getBool(prefNewsletter), isTrue);
+    expect(await prefs.getBool(prefDarkMode), isTrue);
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpWidget(const MaterialApp(home: SettingsScreen()));
     await tester.pumpAndSettle();
@@ -74,8 +78,14 @@ void main() {
       find.text('2525@portsmouthcc.gov.uk'),
       findsOneWidget,
     );
-    final Switch reopenedSwitch = tester.widget<Switch>(find.byType(Switch));
-    expect(reopenedSwitch.value, isTrue);
+    final Switch reopenedNewsletterSwitch = tester.widget<Switch>(
+      find.byKey(const ValueKey<String>('newsletterSwitch')),
+    );
+    final Switch reopenedDarkModeSwitch = tester.widget<Switch>(
+      find.byKey(const ValueKey<String>('darkModeSwitch')),
+    );
+    expect(reopenedNewsletterSwitch.value, isTrue);
+    expect(reopenedDarkModeSwitch.value, isTrue);
   });
   testWidgets('SettingsScreen pre-fills saved settings on open', (
     WidgetTester tester,
@@ -86,6 +96,7 @@ void main() {
       prefAddress: 'Portsmouth Guildhall',
       prefEmail: '2241@portsmouthcc.gov.uk',
       prefNewsletter: true,
+      prefDarkMode: false,
     });
     await tester.pumpWidget(const MaterialApp(home: SettingsScreen()));
     await tester.pumpAndSettle();
@@ -93,7 +104,45 @@ void main() {
     expect(find.text('2241'), findsOneWidget);
     expect(find.text('Portsmouth Guildhall'), findsOneWidget);
     expect(find.text('2241@portsmouthcc.gov.uk'), findsOneWidget);
-    final Switch switchWidget = tester.widget<Switch>(find.byType(Switch));
-    expect(switchWidget.value, isTrue);
+    final Switch newsletterSwitch = tester.widget<Switch>(
+      find.byKey(const ValueKey<String>('newsletterSwitch')),
+    );
+    final Switch darkModeSwitch = tester.widget<Switch>(
+      find.byKey(const ValueKey<String>('darkModeSwitch')),
+    );
+    expect(newsletterSwitch.value, isTrue);
+    expect(darkModeSwitch.value, isFalse);
+  });
+
+  testWidgets('Theme selection is saved and applied only on save', (
+    WidgetTester tester,
+  ) async {
+    ThemeMode? appliedThemeMode;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: SettingsScreen(
+          onThemeModeSaved: (ThemeMode themeMode) {
+            appliedThemeMode = themeMode;
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final SharedPreferencesAsync prefs = SharedPreferencesAsync();
+    final Finder darkModeSwitch =
+        find.byKey(const ValueKey<String>('darkModeSwitch'));
+    expect(tester.widget<Switch>(darkModeSwitch).value, isTrue);
+    await tester.tap(darkModeSwitch);
+    await tester.pump();
+
+    expect(appliedThemeMode, isNull);
+    expect(await prefs.getBool(prefDarkMode), isNull);
+
+    await tester.tap(find.text('Save Settings'));
+    await tester.pumpAndSettle();
+
+    expect(await prefs.getBool(prefDarkMode), isFalse);
+    expect(appliedThemeMode, ThemeMode.light);
   });
 }

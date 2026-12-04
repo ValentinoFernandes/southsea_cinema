@@ -48,9 +48,7 @@ class _MovieListingState extends State<MovieListing> {
         title: const Text(appTitle, style: cinemaHeaderStyle),
         actions: [const BasketButton()],
       ),
-      body: Container(
-        color: cinemaBackground,
-        child: SizedBox(
+      body: SizedBox(
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(15.0),
               child: Column(
@@ -164,7 +162,6 @@ class _MovieListingState extends State<MovieListing> {
                         ],
                       ),
             )),
-      ),
     );
   }
 }

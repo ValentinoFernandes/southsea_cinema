@@ -45,7 +45,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
     }
   }
 
-  Widget _buildOrderCard(OrderRecord order) {
+  Widget _buildOrderCard(BuildContext context, OrderRecord order) {
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
       child: Padding(
@@ -68,7 +68,10 @@ class _OrdersScreenState extends State<OrdersScreen> {
             const SizedBox(height: 4),
             Text(
               order.date,
-              style: const TextStyle(fontSize: 12, color: Colors.black54),
+              style: TextStyle(
+                fontSize: 12,
+                color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+              ),
             ),
           ],
         ),
@@ -84,12 +87,15 @@ class _OrdersScreenState extends State<OrdersScreen> {
     } else if (_errorMessage.isNotEmpty) {
       body = Center(child: Text(_errorMessage));
     } else if (_orders.isEmpty) {
-      body = const Center(
+      body = Center(
         child: Padding(
-          padding: EdgeInsets.symmetric(vertical: 32.0),
+          padding: const EdgeInsets.symmetric(vertical: 32.0),
           child: Text(
             'No orders yet',
-            style: TextStyle(fontSize: 16, color: Colors.grey),
+            style: TextStyle(
+              fontSize: 16,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           ),
         ),
       );
@@ -97,7 +103,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
       body = ListView.builder(
         itemCount: _orders.length,
         itemBuilder: (BuildContext context, int index) {
-          return _buildOrderCard(_orders[index]);
+          return _buildOrderCard(context, _orders[index]);
         },
       );
     }

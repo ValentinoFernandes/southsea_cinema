@@ -9,9 +9,12 @@ const String prefPatronNumber = 'patron_number';
 const String prefAddress = 'user_address';
 const String prefEmail = 'user_email';
 const String prefNewsletter = 'user_newsletter';
+const String prefDarkMode = 'dark_mode';
 
 class SettingsScreen extends StatefulWidget {
-  const SettingsScreen({super.key});
+  final ValueChanged<ThemeMode>? onThemeModeSaved;
+
+  const SettingsScreen({super.key, this.onThemeModeSaved});
 
   @override
   State<SettingsScreen> createState() {
@@ -26,6 +29,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final String? savedAddress = await prefs.getString(prefAddress);
     final String? savedEmail = await prefs.getString(prefEmail);
     final bool? savedNewsletter = await prefs.getBool(prefNewsletter);
+    final bool? savedDarkMode = await prefs.getBool(prefDarkMode);
     String name = '';
     if (savedPatronNumber != null) {
       name = savedPatronNumber;
@@ -52,6 +56,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       _addressController.text = address;
       _emailController.text = email;
       _receiveNewsletter = newsletter;
+      _isDarkMode = savedDarkMode ?? true;
     });
   }
 
@@ -59,6 +64,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   late TextEditingController _addressController;
   late TextEditingController _emailController;
   bool _receiveNewsletter = false;
+  bool _isDarkMode = true;
   String _confirmationMessage = '';
 
   @override
@@ -88,6 +94,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
     await prefs.setString(prefAddress, address);
     await prefs.setString(prefEmail, email);
     await prefs.setBool(prefNewsletter, _receiveNewsletter);
+    await prefs.setBool(prefDarkMode, _isDarkMode);
+    widget.onThemeModeSaved?.call(
+      _isDarkMode ? ThemeMode.dark : ThemeMode.light,
+    );
     final UserSettings settings = UserSettings(
       patronNumber: patronNumber,
       address: address,
@@ -153,14 +163,33 @@ class _SettingsScreenState extends State<SettingsScreen> {
               Row(
                 children: [
                   const Expanded(
+                    child: Text('Dark mode', style: cinemaTextStyle),
+                  ),
+                  Switch(
+                    key: const ValueKey<String>('darkModeSwitch'),
+                    value: _isDarkMode,
+                    activeThumbColor: Theme.of(context).colorScheme.primary,
+                    onChanged: (bool value) {
+                      setState(() {
+                        _isDarkMode = value;
+                      });
+                    },
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  const Expanded(
                     child: Text(
                       'Receive newsletter and offers',
                       style: cinemaTextStyle,
                     ),
                   ),
                   Switch(
+                    key: const ValueKey<String>('newsletterSwitch'),
                     value: _receiveNewsletter,
-                    activeThumbColor: cinemaBrandLight,
+                    activeThumbColor: Theme.of(context).colorScheme.primary,
                     onChanged: (bool value) {
                       setState(() {
                         _receiveNewsletter = value;

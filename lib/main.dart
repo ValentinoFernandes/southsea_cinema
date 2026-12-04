@@ -5,6 +5,7 @@ import 'package:southsea_cinema/views/basket_view.dart';
 import 'package:southsea_cinema/views/settings_view.dart';
 import 'package:southsea_cinema/views/orders_view.dart';
 import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class UnsupportedPlatformApp extends StatelessWidget {
   const UnsupportedPlatformApp({super.key});
@@ -48,27 +49,97 @@ void main() {
   }
 }
 
-class SouthseaCinemaApp extends StatelessWidget {
+class SouthseaCinemaApp extends StatefulWidget {
   const SouthseaCinemaApp({super.key});
+
+  @override
+  State<SouthseaCinemaApp> createState() => _SouthseaCinemaAppState();
+}
+
+class _SouthseaCinemaAppState extends State<SouthseaCinemaApp> {
+  ThemeMode _themeMode = ThemeMode.dark;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadThemeMode();
+  }
+
+  Future<void> _loadThemeMode() async {
+    final SharedPreferencesAsync prefs = SharedPreferencesAsync();
+    final bool? isDarkMode = await prefs.getBool(prefDarkMode);
+    if (!mounted || isDarkMode == null) {
+      return;
+    }
+    setState(() {
+      _themeMode = isDarkMode ? ThemeMode.dark : ThemeMode.light;
+    });
+  }
+
+  void _saveThemeMode(ThemeMode themeMode) {
+    setState(() {
+      _themeMode = themeMode;
+    });
+  }
+
+  ThemeData _buildDarkTheme() {
+    final ColorScheme colorScheme = ColorScheme.fromSeed(
+      seedColor: cinemaBrand,
+      brightness: Brightness.dark,
+    ).copyWith(
+      primary: cinemaBrand,
+      onPrimary: cinemaFontWhite,
+      surface: cinemaBackground,
+      onSurface: cinemaFontWhite,
+    );
+    return ThemeData(
+      colorScheme: colorScheme,
+      scaffoldBackgroundColor: cinemaBackground,
+      appBarTheme: AppBarTheme(
+        backgroundColor: cinemaSurface,
+        foregroundColor: cinemaFontWhite,
+        iconTheme: IconThemeData(color: cinemaBrand),
+        titleTextStyle: cinemaHeaderStyle.copyWith(
+          color: colorScheme.onSurface,
+        ),
+        elevation: 0,
+      ),
+    );
+  }
+
+  ThemeData _buildLightTheme() {
+    final ColorScheme colorScheme = ColorScheme.fromSeed(
+      seedColor: cinemaLightPrimary,
+      brightness: Brightness.light,
+    ).copyWith(
+      primary: cinemaLightPrimary,
+      onPrimary: cinemaFontWhite,
+      surface: cinemaFontWhite,
+      onSurface: cinemaBackground,
+    );
+    return ThemeData(
+      colorScheme: colorScheme,
+      scaffoldBackgroundColor: const Color(0xFFF5F7FA),
+      appBarTheme: AppBarTheme(
+        backgroundColor: colorScheme.surface,
+        foregroundColor: colorScheme.onSurface,
+        iconTheme: IconThemeData(color: colorScheme.primary),
+        titleTextStyle: cinemaHeaderStyle.copyWith(
+          color: colorScheme.onSurface,
+        ),
+        elevation: 0,
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Southsea Cinema & Arts Centre',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: cinemaSurface,
-          primary: cinemaSurface,
-        ),
-        scaffoldBackgroundColor: cinemaBackground,
-        appBarTheme: const AppBarTheme(
-          backgroundColor: cinemaSurface,
-          iconTheme: IconThemeData(color: cinemaBrand),
-          titleTextStyle: cinemaHeaderStyle,
-          elevation: 0,
-        ),
-      ),
+      theme: _buildLightTheme(),
+      darkTheme: _buildDarkTheme(),
+      themeMode: _themeMode,
       initialRoute: '/',
       routes: <String, WidgetBuilder>{
         '/': (BuildContext context) {
@@ -78,7 +149,7 @@ class SouthseaCinemaApp extends StatelessWidget {
           return const BasketScreen();
         },
         '/settings': (BuildContext context) {
-          return const SettingsScreen();
+          return SettingsScreen(onThemeModeSaved: _saveThemeMode);
         },
         '/orders': (BuildContext context) {
           return const OrdersScreen();
