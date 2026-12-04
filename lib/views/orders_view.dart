@@ -70,6 +70,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
               order.date,
               style: TextStyle(
                 fontSize: 12,
+                // ignore: deprecated_member_use
                 color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
               ),
             ),

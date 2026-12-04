@@ -71,4 +71,25 @@ void main() {
     expect(movie.price, 7.0);
     expect(movie.price, isA<double>());
   });
+  test('toJson preserves every movie field', () {
+  const movie = Movie(
+    ageCat: 'PG',
+    price: 7.5,
+    name: 'Jurassic World',
+    id: 'jurassic-world',
+    description: 'Test description',
+    imagePath: 'assets/images/jurassic-world.jpg',
+    showingDate: 'Oct 19th',
+  );
+
+  expect(movie.toJson(), {
+    'ageCat': 'PG',
+    'price': 7.5,
+    'name': 'Jurassic World',
+    'id': 'jurassic-world',
+    'description': 'Test description',
+    'imagePath': 'assets/images/jurassic-world.jpg',
+    'showingDate': 'Oct 19th',
+  });
+});
 }
