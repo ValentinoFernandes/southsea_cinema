@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:southsea_cinema/constants.dart';
 
 class PrimaryButton extends StatelessWidget {
   final String label;

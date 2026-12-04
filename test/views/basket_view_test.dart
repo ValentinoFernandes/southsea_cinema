@@ -19,9 +19,24 @@ const Movie testMovie = Movie(
     imagePath: 'assets/images/jurassic-park.jpg');
 
 void main() {
-  setUp(() {
+  setUp(() async {
+    await MovieDatabase.instance.close();
+    sqfliteFfiInit();
+    final Database database = await databaseFactoryFfiNoIsolate.openDatabase(
+      inMemoryDatabasePath,
+      options: OpenDatabaseOptions(
+        version: 1,
+        onCreate: MovieDatabase.instance.createTables,
+      ),
+    );
+    MovieDatabase.instance.setDatabase(database);
     CartRepository.instance.clear();
   });
+
+  tearDown(() async {
+    await MovieDatabase.instance.close();
+  });
+
   testWidgets('Checkout saves the order, clears the basket and opens orders', (
     WidgetTester tester,
   ) async {
@@ -50,8 +65,8 @@ void main() {
     if (orders != null) {
       expect(orders.length, 1);
       expect(orders[0].orderNumber, 1);
-      expect(orders[0].summary, '2 x Jurassic Park');
-      expect(orders[0].total, 19.0);
+      expect(orders[0].summary, '2 x Test');
+      expect(orders[0].total, 18.0);
     }
     expect(CartRepository.instance.getItems(), isEmpty);
     expect(find.byType(OrdersScreen), findsOneWidget);
@@ -74,8 +89,11 @@ void main() {
       await tester.pumpAndSettle();
     });
     await tester.pumpAndSettle();
-        expect(CartRepository.instance.getItems().length, 1);
-    expect(find.text('2 x Jurassic World'), findsOneWidget);
+    expect(CartRepository.instance.getItems().length, 1);
+    expect(
+      find.text('Test,test Date, southsea cinema room'),
+      findsOneWidget,
+    );
     expect(find.textContaining('Could not save your order'), findsOneWidget);
   });
   testWidgets('BasketView displays empty message when basket has no items', (

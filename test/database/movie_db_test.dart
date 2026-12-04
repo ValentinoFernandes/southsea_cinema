@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:southsea_cinema/database/movie_db.dart';
 import 'package:southsea_cinema/models/order_record.dart';
@@ -27,6 +29,33 @@ void main() {
       date: '01/01/2026 10:00',
     );
   }
+
+  test('database initializes once and seeds the default orders', () async {
+    final Directory originalDirectory = Directory.current;
+    final Directory temporaryDirectory =
+        await Directory.systemTemp.createTemp('southsea-cinema-db-');
+    await MovieDatabase.instance.close();
+
+    try {
+      Directory.current = temporaryDirectory.path;
+      databaseFactory = databaseFactoryFfi;
+
+      final Database database = await MovieDatabase.instance.database;
+      expect(await MovieDatabase.instance.database, same(database));
+
+      final List<OrderRecord> orders =
+          await MovieDatabase.instance.getAllOrders();
+      expect(
+        orders.map((OrderRecord order) => order.orderNumber),
+        <int>[3, 2, 1],
+      );
+      expect(orders.last.summary, '2 x Jurassic park');
+    } finally {
+      await MovieDatabase.instance.close();
+      Directory.current = originalDirectory.path;
+      await temporaryDirectory.delete(recursive: true);
+    }
+  });
 
   test('insertOrder stores an order and returns its id', () async {
     final int id = await MovieDatabase.instance.insertOrder(

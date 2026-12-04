@@ -8,7 +8,11 @@ Your task is to recreate a mobile-friendly version of the Southsea Cinema websit
 
 Reference website: [Southsea Cinema](https://southseacinema.savoysystems.co.uk/SouthseaCinema.dll/)
 
-The starter app is deliberately minimal. It contains only a basic theme, an empty home page, a small drawer, and a default widget test. You are expected to add screens, widgets, data models, tests, persistence, and cloud services during the coursework.
+The coursework began with a deliberately minimal starter app. This repository has since been extended with additional screens, widgets, data models, persistence, and tests.
+
+## Current App Features
+
+The app includes a Light/Dark mode setting on the Settings screen. Dark mode is enabled by default. Choose a mode and tap **Save Settings** to apply it throughout the app; the selected mode is saved on the device and restored the next time the app opens.
 
 ## Getting Started
 
